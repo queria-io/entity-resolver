@@ -156,3 +156,10 @@ it("仕様書に、口と番号の種類を全部載せる", async () => {
   expect(Object.keys(spec.paths)).toEqual(["/v1/entities/lookup", "/v1/entities/batch"]);
   expect(spec.components.schemas.IdType.enum).toEqual(Object.keys(ID_TYPES));
 });
+
+it("仕様書のページを出す", async () => {
+  const page = await app.request("/docs", {}, env);
+  expect(page.headers.get("content-type")).toContain("text/html");
+  expect(await page.text()).toContain('data-url="/openapi.json"');
+  expect((await app.request("/", {}, env)).headers.get("location")).toBe("/docs");
+});

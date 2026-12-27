@@ -6,6 +6,7 @@
   "scripts": {
     "deploy": "cf deploy",
     "deploy:stg": "cf deploy --mode stg",
+    "self-host": "cf deploy --mode self-host",
     "tables": "uv run index/tables.py tables",
     "index": "cd index && sdb deploy",
     "index:prune": "cd index && sdb versions prune --keep 2",

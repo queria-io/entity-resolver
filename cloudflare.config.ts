@@ -1,6 +1,7 @@
 // Worker の設定。--mode で出し先を選ぶ
 // - 指定なし (cf deploy は production): 本番 (entity-resolver.queria.io)
 // - stg: stg (entity-resolver.stg.queria.io)。pnpm run deploy:stg
+// - self-host: 自分の Cloudflare アカウントへのデプロイ (pnpm self-host)
 import { bindings, defineConfig } from "cf/config";
 
 const base = {
@@ -25,6 +26,11 @@ export default defineConfig(({ mode }) => {
           domains: ["entity-resolver.stg.queria.io"],
           env: { INDEX, KEYS: bindings.worker({ worker: "queria-api-keys-stg" }) },
         },
+      };
+    // https://entity-resolver.<アカウントのサブドメイン>.workers.dev で出す。API キーの照合 (KEYS) は置かない
+    case "self-host":
+      return {
+        worker: { ...base, name: "entity-resolver", workersDev: true, env: { INDEX } },
       };
     case undefined:
     case "production":
