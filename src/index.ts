@@ -136,6 +136,19 @@ const batchRoute = createRoute({
   },
 });
 
+const DOCS_HTML = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Queria Entity Resolver</title>
+</head>
+<body>
+<script id="api-reference" data-url="/openapi.json"></script>
+<script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.74.0"></script>
+</body>
+</html>`;
+
 /** files は索引のファイルの読み方。テストは手元のファイルを渡す */
 export const makeApp = (files: (env: Env) => Files) => {
   const open = indexOpener();
@@ -180,6 +193,9 @@ export const makeApp = (files: (env: Env) => Files) => {
       description: "Convert between the IDs of companies, areas and places.",
     },
   });
+  // The specification as a page
+  app.get("/", (c) => c.redirect("/docs", 302));
+  app.get("/docs", (c) => c.html(DOCS_HTML, 200, CACHED));
   return app;
 };
 
