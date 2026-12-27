@@ -1,0 +1,38 @@
+name: Index
+
+# 公開中の対応表から索引を作り、R2 (entity-resolver-index) に置く。
+# Worker は使用中の索引を 1 分ごとに確かめるので、デプロイしなくても読む先が切り替わる
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  # index/ の宣言を変えた PR では、マージの前にそのブランチで手動で実行し、新しい形の索引を置く
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: index-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: astral-sh/setup-uv@v7
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm tables
+      - run: pnpm index && pnpm index:prune
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      # 宣言が変わっていれば、デプロイ済みの Worker は新しい索引を読まない。コミットし忘れをここで見つける
+      - run: git diff --exit-code src/sdb.generated.ts
