@@ -30,7 +30,7 @@ export const indexOpener = (now: () => number = Date.now) => {
   let kept: { manifest: Manifest; at: number } | undefined;
   return async (io: Files, waitUntil?: (p: Promise<unknown>) => void) => {
     const load = async () => {
-      const manifest = await loadManifest(search.destination, io.files);
+      const manifest = await loadManifest(search, io);
       kept = { manifest, at: now() };
       return manifest;
     };
