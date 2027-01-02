@@ -10,7 +10,12 @@ const base = {
   workersDev: false,
   previewUrls: false,
   // 呼び出しのログ (URL に ID が入る) は残さない。console.log は残る
-  observability: { enabled: true, headSamplingRate: 1, logs: { invocationLogs: false } },
+  observability: {
+    enabled: true,
+    headSamplingRate: 1,
+    redactQueryString: true,
+    logs: { invocationLogs: false },
+  },
 };
 
 // 索引のバケット。.github/workflows/index.yml が置く。本番と stg は同じ索引を読む

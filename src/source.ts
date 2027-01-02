@@ -36,7 +36,7 @@ export const indexOpener = (now: () => number = Date.now) => {
     };
     if (kept && waitUntil && now() - kept.at > MAX_AGE) {
       kept = { ...kept, at: now() };
-      waitUntil(load().catch((e: unknown) => console.error("cannot refresh the index", e)));
+      waitUntil(load().catch(() => console.error("cannot refresh the index")));
     }
     const manifest = kept?.manifest ?? (await load());
     const db = await createClient(search, { ...io, manifest, memory });
